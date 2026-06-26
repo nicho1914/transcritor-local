@@ -8,8 +8,10 @@ resume com um LLM local via Ollama. 100% local, sem custo recorrente.
 1. Python 3.10+
 2. [Ollama](https://ollama.com) instalado e rodando, com um modelo:
    ```
-   ollama pull llama3.1:8b
+   ollama pull llama3.2:3b
    ```
+   (modelo padrão; cabe inteiro em GPUs de 4 GB. Para resumo de maior qualidade,
+   use `ollama pull llama3.1:8b` e ajuste `ollama_model` em `transcritor/config.py`.)
 3. (Opcional, para acelerar) Drivers/bibliotecas CUDA para a GPU NVIDIA.
    Sem isso, a transcrição roda na CPU (mais lenta).
 
@@ -39,7 +41,7 @@ pytest -v
 
 Após instalar e configurar, realize esta checklist:
 
-1. `ollama serve` rodando e `ollama list` mostra `llama3.1:8b`.
+1. `ollama serve` rodando e `ollama list` mostra `llama3.2:3b`.
 2. `python main.py` abre o navegador sem erros no console.
 3. Toque um vídeo curto (~30s) em português. Clique Iniciar → Parar.
 4. Status passa por "🔴 Gravando" → "⏳ Processando" → "✅ Pronto".

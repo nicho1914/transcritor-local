@@ -6,7 +6,7 @@ def test_defaults():
     cfg = Config()
     assert cfg.whisper_model == "small"
     assert cfg.language == "pt"
-    assert cfg.ollama_model == "llama3.1:8b"
+    assert cfg.ollama_model == "llama3.2:3b"
     assert cfg.ollama_url == "http://localhost:11434"
     assert cfg.host == "127.0.0.1"
     assert isinstance(cfg.port, int)

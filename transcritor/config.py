@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 class Config:
     whisper_model: str = "small"
     language: str = "pt"
-    ollama_model: str = "llama3.1:8b"
+    ollama_model: str = "llama3.2:3b"
     ollama_url: str = "http://localhost:11434"
     host: str = "127.0.0.1"
     port: int = 8765
