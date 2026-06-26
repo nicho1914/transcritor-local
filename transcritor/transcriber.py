@@ -20,7 +20,9 @@ def load_model(model_size: str, device: str | None = None,
                compute_type: str | None = None):
     from faster_whisper import WhisperModel
     if device is None or compute_type is None:
-        device, compute_type = select_device()
+        auto_device, auto_compute = select_device()
+        device = device or auto_device
+        compute_type = compute_type or auto_compute
     try:
         return WhisperModel(model_size, device=device, compute_type=compute_type)
     except Exception:
