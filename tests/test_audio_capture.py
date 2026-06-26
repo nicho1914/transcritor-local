@@ -24,15 +24,18 @@ def test_write_wav_creates_valid_pcm16(tmp_path):
 
 
 class FakeStream:
-    def __init__(self, n_reads):
+    def __init__(self, n_reads, chunk=256):
         self.rate = 16000
         self.channels = 1
         self._left = n_reads
+        self._chunk = chunk
         self.closed = False
 
+    def read_available(self):
+        # frames disponíveis enquanto houver "leituras"; 0 simula silêncio
+        return self._chunk if self._left > 0 else 0
+
     def read(self, n_frames):
-        if self._left <= 0:
-            return b""
         self._left -= 1
         return np.full(n_frames, 0.25, dtype=np.float32).tobytes()
 

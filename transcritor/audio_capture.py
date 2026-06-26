@@ -1,4 +1,5 @@
 import threading
+import time
 import wave
 
 import numpy as np
@@ -42,13 +43,19 @@ class Recorder:
         self._thread.start()
 
     def _loop(self) -> None:
+        # Captura NÃO bloqueante: o WASAPI loopback só entrega frames enquanto
+        # há áudio tocando. Se lêssemos um número fixo de frames, o read()
+        # ficaria bloqueado durante o silêncio e o stop() nunca seria atendido.
+        # Em vez disso, drenamos apenas o que está disponível e dormimos um
+        # pouco quando não há nada, checando o sinal de parada a cada iteração.
         frames: list[bytes] = []
         try:
             while not self._stop.is_set():
-                data = self._stream.read(CHUNK)
-                if not data:
-                    break
-                frames.append(float32_to_int16(data))
+                avail = self._stream.read_available()
+                if avail > 0:
+                    frames.append(float32_to_int16(self._stream.read(avail)))
+                else:
+                    time.sleep(0.01)
         finally:
             write_wav(self._path, frames, self._stream.rate, self._stream.channels)
             self._stream.close()  # a thread dona fecha a stream
@@ -90,6 +97,9 @@ class _LoopbackStream:
             input=True,
             input_device_index=speakers["index"],
         )
+
+    def read_available(self) -> int:
+        return self._stream.get_read_available()
 
     def read(self, n_frames: int) -> bytes:
         return self._stream.read(n_frames, exception_on_overflow=False)
