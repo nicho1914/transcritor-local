@@ -3,7 +3,15 @@ let recording = false, pollTimer = null, timerTimer = null, seconds = 0;
 
 async function api(path, method = "GET") {
   const r = await fetch(path, { method });
+  if (!r.ok) throw new Error(`${method} ${path} → HTTP ${r.status}`);
   return r.json();
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function fmt(s) {
@@ -61,7 +69,7 @@ async function showResult(id) {
   currentResult = d;
   $("r-title").textContent = d.title;
   $("r-summary").textContent = d.summary;
-  $("r-points").innerHTML = (d.key_points || []).map((p) => `<li>${p}</li>`).join("");
+  $("r-points").innerHTML = (d.key_points || []).map((p) => `<li>${esc(p)}</li>`).join("");
   $("r-transcript").textContent = d.transcript;
   $("result").classList.remove("hidden");
 }
@@ -74,7 +82,7 @@ function resultAsText(d) {
 async function loadSessions() {
   const list = await api("/api/sessions");
   $("sessions").innerHTML = list
-    .map((s) => `<li data-id="${s.id}">${s.created_at} — ${s.title}</li>`)
+    .map((s) => `<li data-id="${s.id}">${esc(s.created_at)} — ${esc(s.title)}</li>`)
     .join("");
   document.querySelectorAll("#sessions li").forEach((li) =>
     li.addEventListener("click", () => showResult(li.dataset.id)));
