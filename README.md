@@ -53,3 +53,10 @@ Após instalar e configurar, realize esta checklist:
 - Se a GPU não inicializar, `load_model` cai para CPU automaticamente; a transcrição funciona, só mais lenta.
 - Se o Ollama estiver desligado, a transcrição é salva mesmo assim com aviso de resumo indisponível.
 - A captura pega o **dispositivo de saída padrão** do Windows. Garanta que o áudio do vídeo está saindo por ele.
+- A gravação é feita na **taxa de amostragem e nos canais nativos** do dispositivo (normalmente 44.1/48 kHz, estéreo). O `faster-whisper` faz **downmix para mono e resample para 16 kHz** internamente — então o `.wav` em `recordings/` fica em taxa cheia, mas a transcrição funciona normalmente.
+- Os `.wav` brutos ficam acumulando em `recordings/` (não há limpeza automática nesta versão); apague manualmente se quiser liberar espaço.
+
+## Limitações conhecidas (v0.1)
+
+- Se a captura de áudio falhar **no meio** da gravação (erro raro no dispositivo WASAPI), a thread encerra e grava um `.wav` parcial, mas a interface pode ficar presa em "🔴 Gravando". Recarregue a página / reinicie o app para se recuperar.
+- Sem diarização (não identifica "quem falou") e sem legenda ao vivo — apenas transcrição + resumo ao final.
