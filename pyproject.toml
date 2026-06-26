@@ -1,0 +1,26 @@
+[project]
+name = "transcritor-local"
+version = "0.1.0"
+description = "Captura, transcricao e resumo local de audio do sistema"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pyaudiowpatch",
+    "numpy",
+    "faster-whisper",
+    "requests",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["transcritor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
