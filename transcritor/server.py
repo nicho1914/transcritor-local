@@ -40,8 +40,8 @@ class JobManager:
         self._wav_path: str | None = None
 
     def start(self) -> None:
-        if self.state == "recording":
-            raise HTTPException(status_code=409, detail="Já está gravando")
+        if self.state in ("recording", "processing"):
+            raise HTTPException(status_code=409, detail="Gravação ou processamento em andamento")
         sid = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         self._wav_path = str(Path(self.deps.config.recordings_dir) / f"{sid}.wav")
         self.last_id = sid

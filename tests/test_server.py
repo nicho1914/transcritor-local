@@ -1,4 +1,3 @@
-import time
 from fastapi.testclient import TestClient
 from transcritor.config import Config
 from transcritor.server import Deps, SyncExecutor, create_app
@@ -75,3 +74,25 @@ def test_summary_failure_still_saves_transcript(tmp_path):
     result = client.get(f"/api/result/{r['job_id']}").json()
     assert result["transcript"] == "fala transcrita"
     assert "indisponível" in result["summary"].lower()
+
+
+class NoOpExecutor:
+    def submit(self, fn):
+        pass  # nunca executa -> estado fica em "processing"
+
+
+def test_start_while_processing_is_conflict(tmp_path):
+    cfg = Config(recordings_dir=tmp_path / "rec", output_dir=tmp_path / "out")
+    cfg.ensure_dirs()
+    deps = Deps(
+        config=cfg,
+        recorder=FakeRecorder(),
+        transcribe_fn=lambda wav: {"text": "x", "language": "pt", "duration": 1.0},
+        summarize_fn=lambda text: {"title": "T", "summary": "S", "key_points": [], "action_items": []},
+        executor=NoOpExecutor(),
+    )
+    client = TestClient(create_app(deps))
+    client.post("/api/start")
+    client.post("/api/stop")  # estado -> "processing" (job nunca roda)
+    assert client.get("/api/status").json()["state"] == "processing"
+    assert client.post("/api/start").status_code == 409
