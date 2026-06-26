@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transcritor Local</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Transcritor Local</h1>
+    <section class="controls">
+      <button id="toggle" class="btn">Iniciar gravação</button>
+      <span id="status" class="status">Pronto</span>
+      <span id="timer" class="timer">00:00</span>
+    </section>
+    <section id="result" class="result hidden">
+      <div class="result-actions">
+        <button id="copy" class="btn-sm">Copiar</button>
+        <button id="open-folder" class="btn-sm">Abrir pasta</button>
+      </div>
+      <h2 id="r-title"></h2>
+      <h3>Resumo</h3>
+      <p id="r-summary"></p>
+      <h3>Pontos principais</h3>
+      <ul id="r-points"></ul>
+      <h3>Transcrição completa</h3>
+      <pre id="r-transcript"></pre>
+    </section>
+    <section class="history">
+      <h3>Sessões anteriores</h3>
+      <ul id="sessions"></ul>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
