@@ -54,7 +54,9 @@ def build_prompt(transcript: str) -> str:
 
 def _build_reduce_prompt(partials: list[dict]) -> str:
     joined = "\n\n".join(
-        f"- {p.get('summary','')}\n  Pontos: {'; '.join(p.get('key_points', []))}"
+        f"- {p.get('summary','')}\n"
+        f"  Pontos: {'; '.join(p.get('key_points', []))}\n"
+        f"  Tarefas: {'; '.join(p.get('action_items', []))}"
         for p in partials
     )
     return (

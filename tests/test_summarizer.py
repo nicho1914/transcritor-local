@@ -72,5 +72,8 @@ def test_summarize_long_does_map_reduce():
     long_text = ("palavra " * 2000)  # forca multiplos chunks
     out = summarize(long_text, model="m", url="u", generate=fake_generate,
                     chunk_chars=1000)
-    assert len(calls) > 1  # 1+ map + 1 reduce
+    n_chunks = len(chunk_text(long_text, max_chars=1000))
+    assert n_chunks > 1
+    assert len(calls) == n_chunks + 1  # N map + 1 reduce
+    assert "Resumos parciais:" in calls[-1]  # ultimo prompt e o de reduce
     assert "title" in out
