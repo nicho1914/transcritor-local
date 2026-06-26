@@ -16,6 +16,17 @@ def segments_to_text(segments) -> str:
     return " ".join(seg.text.strip() for seg in segments).strip()
 
 
+def _warmup(model) -> None:
+    """Roda uma inferência mínima (silêncio) para forçar o carregamento das
+    libs de GPU (cuBLAS/cuDNN). Se faltarem, a exceção estoura aqui — no
+    load_model — permitindo o fallback para CPU antes do primeiro uso real,
+    em vez de quebrar durante a transcrição."""
+    import numpy as np
+
+    silence = np.zeros(16000, dtype=np.float32)
+    list(model.transcribe(silence)[0])
+
+
 def load_model(model_size: str, device: str | None = None,
                compute_type: str | None = None):
     from faster_whisper import WhisperModel
@@ -24,9 +35,13 @@ def load_model(model_size: str, device: str | None = None,
         device = device or auto_device
         compute_type = compute_type or auto_compute
     try:
-        return WhisperModel(model_size, device=device, compute_type=compute_type)
+        model = WhisperModel(model_size, device=device, compute_type=compute_type)
+        if device == "cuda":
+            _warmup(model)  # valida que a inferência na GPU funciona de fato
+        return model
     except Exception:
-        # fallback robusto para CPU se o carregamento na GPU falhar
+        # fallback robusto para CPU se a GPU não puder ser usada
+        # (falha na construção OU na inferência, ex.: cuBLAS/cuDNN ausente)
         return WhisperModel(model_size, device="cpu", compute_type="int8")
 
 
