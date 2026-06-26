@@ -44,6 +44,12 @@ def test_render_markdown_omits_action_items_when_empty():
     assert "## Itens de ação" not in md
 
 
+def test_render_markdown_key_points_empty_shows_fallback():
+    md = render_markdown(make_session(key_points=[]))
+    assert "## Pontos principais" in md
+    assert "(nenhum)" in md
+
+
 def test_save_writes_md_and_json(tmp_path):
     s = make_session()
     md_path = save(s, tmp_path)
@@ -52,6 +58,20 @@ def test_save_writes_md_and_json(tmp_path):
     assert (tmp_path / f"{s.id}.json").exists()
     data = json.loads((tmp_path / f"{s.id}.json").read_text(encoding="utf-8"))
     assert data["title"] == "Reuniao de teste"
+
+
+def test_save_get_utf8_roundtrip(tmp_path):
+    s = make_session(
+        title="Reunião de Produção",
+        summary="Decisão sobre ação corretiva",
+    )
+    save(s, tmp_path)
+    got = get_session(tmp_path, s.id)
+    assert got["title"] == "Reunião de Produção"
+    assert got["summary"] == "Decisão sobre ação corretiva"
+    md = (tmp_path / f"{s.id}.md").read_text(encoding="utf-8")
+    assert "Reunião de Produção" in md
+    assert "Decisão sobre ação corretiva" in md
 
 
 def test_list_and_get(tmp_path):
