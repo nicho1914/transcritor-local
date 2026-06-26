@@ -55,3 +55,10 @@ def test_recorder_records_and_stops(tmp_path):
     assert stream.closed
     with wave.open(str(path), "rb") as wf:
         assert wf.getnframes() > 0
+
+
+def test_stop_before_start_raises():
+    rec = Recorder(stream_factory=lambda: None)
+    import pytest
+    with pytest.raises(RuntimeError):
+        rec.stop()

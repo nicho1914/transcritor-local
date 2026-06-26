@@ -51,14 +51,18 @@ class Recorder:
                 frames.append(float32_to_int16(data))
         finally:
             write_wav(self._path, frames, self._stream.rate, self._stream.channels)
+            self._stream.close()  # a thread dona fecha a stream
 
     def stop(self) -> str:
+        if self._thread is None:
+            raise RuntimeError("Não está gravando")
         self._stop.set()
-        if self._thread is not None:
-            self._thread.join(timeout=10)
-        if self._stream is not None:
-            self._stream.close()
-        return self._path
+        self._thread.join(timeout=10)
+        path = self._path
+        if not self._thread.is_alive():  # só limpa se a thread saiu de fato
+            self._thread = None
+            self._stream = None
+        return path
 
 
 class _LoopbackStream:
